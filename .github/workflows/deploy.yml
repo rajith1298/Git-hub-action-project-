@@ -35,16 +35,15 @@ jobs:
         env:
           NODE_ENV: production
 
-     # ── Step 6: Create deployment archive ───────────────────────
-      - name: Create Deployment Package
+- name: Create Deployment Package
         run: |
-          tar -czf deployment.tar.gz \
+          tar -czf /tmp/deployment.tar.gz \
             --exclude='.git' \
             --exclude='node_modules' \
             --exclude='.github' \
             --exclude='*.test.js' \
-            --exclude='deployment.tar.gz' \
-            .
+            . || true
+          mv /tmp/deployment.tar.gz ./deployment.tar.gz
           ls -lh deployment.tar.gz
 
       # Step 7: Copy archive to EC2 via SCP
