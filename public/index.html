@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyApp – Sign In</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+
+      <!-- Logo / Title -->
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <h1>MyApp</h1>
+        <p>Welcome! Please sign in or create an account.</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('login')">Sign In</button>
+        <button class="tab"        onclick="switchTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- Error / Success message -->
+      <div id="msg" class="msg hidden"></div>
+
+      <!-- ── SIGN IN FORM ── -->
+      <div id="login-form">
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" />
+        </div>
+        <button class="btn-primary" onclick="login()">Sign In</button>
+      </div>
+
+      <!-- ── SIGN UP FORM ── -->
+      <div id="signup-form" class="hidden">
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="signup-name" placeholder="John Doe" />
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="signup-email" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="signup-password" placeholder="Min 6 characters" />
+        </div>
+        <button class="btn-primary" onclick="signup()">Create Account</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ── Switch between Sign In / Sign Up tabs
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('login-form').classList.add('hidden');
+      document.getElementById('signup-form').classList.add('hidden');
+      clearMsg();
+
+      if (tab === 'login') {
+        document.querySelectorAll('.tab')[0].classList.add('active');
+        document.getElementById('login-form').classList.remove('hidden');
+      } else {
+        document.querySelectorAll('.tab')[1].classList.add('active');
+        document.getElementById('signup-form').classList.remove('hidden');
+      }
+    }
+
+    function showMsg(text, type) {
+      const el = document.getElementById('msg');
+      el.textContent = text;
+      el.className = 'msg ' + type;
+    }
+
+    function clearMsg() {
+      const el = document.getElementById('msg');
+      el.className = 'msg hidden';
+    }
+
+    // ── Sign In
+    async function login() {
+      const email    = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      if (!email || !password) return showMsg('Please fill all fields', 'error');
+
+      const res  = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showMsg('Welcome back, ' + data.name + '! Redirecting...', 'success');
+        setTimeout(() => window.location.href = '/dashboard.html', 1000);
+      } else {
+        showMsg(data.error || 'Login failed', 'error');
+      }
+    }
+
+    // ── Sign Up
+    async function signup() {
+      const name     = document.getElementById('signup-name').value.trim();
+      const email    = document.getElementById('signup-email').value.trim();
+      const password = document.getElementById('signup-password').value;
+      if (!name || !email || !password) return showMsg('Please fill all fields', 'error');
+      if (password.length < 6) return showMsg('Password must be at least 6 characters', 'error');
+
+      const res  = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showMsg(data.message, 'success');
+        setTimeout(() => switchTab('login'), 1500);
+      } else {
+        showMsg(data.error || 'Signup failed', 'error');
+      }
+    }
+
+    // Allow Enter key to submit
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const loginHidden = document.getElementById('login-form').classList.contains('hidden');
+        loginHidden ? signup() : login();
+      }
+    });
+  </script>
+</body>
+</html>

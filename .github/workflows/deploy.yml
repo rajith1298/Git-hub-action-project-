@@ -1,0 +1,69 @@
+name: Build and Deploy to EC2
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    name: Build on GitHub Runner & Deploy to EC2
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout code
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Step 2: Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Step 3: Install all dependencies
+      - name: Install Dependencies
+        run: npm install
+
+      # Step 4: Run tests
+      - name: Run Tests
+        run: npm test
+
+      # Step 5: Build
+      - name: Build Application
+        run: npm run build
+        env:
+          NODE_ENV: production
+
+      # Step 6: Create archive (exclude dev files)
+      - name: Create Deployment Package
+        run: |
+          tar -czf deployment.tar.gz \
+            --exclude='.git' \
+            --exclude='node_modules' \
+            --exclude='.github' \
+            --exclude='*.test.js' \
+            .
+          ls -lh deployment.tar.gz
+
+      # Step 7: Copy archive to EC2 via SCP
+      - name: Copy Files to EC2
+        uses: appleboy/scp-action@master
+        with:
+          host:     ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key:      ${{ secrets.EC2_SSH_KEY }}
+          source:   'deployment.tar.gz,scripts/deploy.sh'
+          target:   '/home/${{ secrets.EC2_USER }}/deployments'
+
+      # Step 8: SSH into EC2 and run deploy script
+      - name: Deploy on EC2
+        uses: appleboy/ssh-action@master
+        with:
+          host:     ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key:      ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd /home/${{ secrets.EC2_USER }}/deployments
+            chmod +x scripts/deploy.sh
+            ./scripts/deploy.sh

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyApp – Dashboard</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body class="dashboard-body">
+
+  <!-- Top Navigation Bar -->
+  <nav class="navbar">
+    <div class="nav-brand">⚡ MyApp</div>
+    <div class="nav-right">
+      <span id="nav-username">Loading...</span>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="dash-main">
+    <div class="welcome-card">
+      <h2>👋 Hello, <span id="user-name">...</span>!</h2>
+      <p>You are successfully logged in. Your email: <strong id="user-email"></strong></p>
+    </div>
+
+    <div class="cards-grid">
+      <div class="info-card">
+        <div class="card-icon">🚀</div>
+        <h3>Three-Tier App</h3>
+        <p>Frontend → Node.js Backend → MySQL Database</p>
+      </div>
+      <div class="info-card">
+        <div class="card-icon">🔒</div>
+        <h3>Secure Auth</h3>
+        <p>Passwords hashed with bcrypt. JWT stored in HTTP-only cookie.</p>
+      </div>
+      <div class="info-card">
+        <div class="card-icon">⚙️</div>
+        <h3>Auto Deploy</h3>
+        <p>Push to GitHub → GitHub Actions → EC2 via SSH automatically.</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Check if user is logged in
+    async function checkAuth() {
+      const res = await fetch('/api/auth/check');
+      if (!res.ok) {
+        window.location.href = '/';   // not logged in → go to login page
+        return;
+      }
+      const user = await res.json();
+      document.getElementById('user-name').textContent  = user.name;
+      document.getElementById('user-email').textContent = user.email;
+      document.getElementById('nav-username').textContent = user.name;
+    }
+
+    async function logout() {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      window.location.href = '/';
+    }
+
+    checkAuth();
+  </script>
+</body>
+</html>
