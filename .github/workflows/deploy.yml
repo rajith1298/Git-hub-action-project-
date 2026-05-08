@@ -35,7 +35,7 @@ jobs:
         env:
           NODE_ENV: production
 
-      # Step 6: Create archive (exclude dev files)
+     # ── Step 6: Create deployment archive ───────────────────────
       - name: Create Deployment Package
         run: |
           tar -czf deployment.tar.gz \
@@ -43,6 +43,7 @@ jobs:
             --exclude='node_modules' \
             --exclude='.github' \
             --exclude='*.test.js' \
+            --exclude='deployment.tar.gz' \
             .
           ls -lh deployment.tar.gz
 
