@@ -12,11 +12,12 @@ module.exports = {
         NODE_ENV:    'production',
         PORT:        3000,
         DB_HOST:     'localhost',
-        DB_USER:     'appuser',
-        DB_PASSWORD: 'yourpassword',   // ← you will change this on EC2
+        DB_USER:     'Nivas',
+        DB_PASSWORD: 'Nivas',   // ← you will change this on EC2
         DB_NAME:     'myappdb',
-        JWT_SECRET:  'changeme_in_production',   // ← change this on EC2
+        JWT_SECRET:  'Nivas@App2026Secret!',   // ← just make up any long string
       }
     }
   ]
 };
+
